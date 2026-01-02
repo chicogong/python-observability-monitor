@@ -4,13 +4,18 @@
 
 ## 功能特性
 
+### 核心监控
 - **CPU监控**: 实时监控CPU利用率、频率、核心数等信息
 - **内存监控**: 监控系统内存和交换分区使用情况
 - **GPU监控**: 支持NVIDIA GPU的显存、利用率、温度、功耗监控
 - **进程监控**: 监控当前进程的资源占用
-- **数据记录**: 支持将监控数据记录到JSON日志文件
-- **可视化展示**: 在终端中实时展示监控数据
-- **灵活配置**: 支持自定义监控间隔和持续时间
+
+### 高级功能 (v2.0+)
+- **智能告警**: 自定义阈值告警，支持WARNING和CRITICAL级别
+- **报告生成**: 自动生成HTML和CSV格式的监控报告
+- **配置管理**: JSON配置文件支持，灵活配置监控参数
+- **数据导出**: 支持JSON日志、CSV表格、HTML可视化报告
+- **回调机制**: 告警触发时自动执行自定义回调函数
 
 ## 项目结构
 
@@ -20,9 +25,13 @@ python-observability-monitor/
 │   ├── __init__.py            # 包初始化
 │   ├── system_monitor.py      # 系统监控（CPU、内存）
 │   ├── gpu_monitor.py         # GPU监控（显存、利用率）
-│   └── dashboard.py           # 仪表板（数据展示和记录）
+│   ├── dashboard.py           # 仪表板（数据展示和记录）
+│   ├── alerts.py              # 告警管理（NEW）
+│   ├── reporter.py            # 报告生成（NEW）
+│   └── config.py              # 配置管理（NEW）
 ├── test_monitor.py            # 完整测试脚本
 ├── example.py                 # 简单使用示例
+├── example_advanced.py        # 高级功能示例（NEW）
 ├── requirements.txt           # 依赖包列表
 └── README.md                  # 项目文档
 ```
@@ -71,10 +80,74 @@ dashboard.start_monitoring(interval=2.0, duration=30.0)
 
 ```bash
 # 简单示例
-python example.py
+python3 example.py
+
+# 高级功能示例（告警、报告、配置）
+python3 example_advanced.py
 
 # 完整测试（包含负载模拟）
-python test_monitor.py
+python3 test_monitor.py
+```
+
+## v2.0 新功能快速入门
+
+### 智能告警
+
+```python
+from monitor import Dashboard, AlertManager
+
+# 创建告警管理器
+alert_mgr = AlertManager()
+
+# 自定义阈值
+alert_mgr.set_threshold("cpu_percent", warning=70.0, critical=90.0)
+alert_mgr.set_threshold("memory_percent", warning=75.0, critical=90.0)
+
+# 添加告警回调
+def on_alert(alert):
+    print(f"⚠️ {alert.metric}: {alert.value}% (阈值: {alert.threshold}%)")
+
+alert_mgr.add_callback(on_alert)
+
+# 检查告警
+dashboard = Dashboard()
+metrics = dashboard.collect_metrics()
+alerts = alert_mgr.check_metrics(metrics)
+```
+
+### HTML/CSV 报告生成
+
+```python
+from monitor import Dashboard, Reporter
+
+# 收集监控数据
+dashboard = Dashboard(log_file="data.log")
+dashboard.start_monitoring(interval=2.0, duration=60.0)
+
+# 生成报告
+metrics_list = Reporter.load_metrics_from_log("data.log")
+Reporter.generate_html_report(metrics_list, "report.html", title="系统监控报告")
+Reporter.export_to_csv(metrics_list, "data.csv")
+```
+
+### 配置文件管理
+
+```python
+from monitor import Config
+
+# 创建默认配置
+Config.create_default_config("config.json")
+
+# 加载配置
+config = Config("config.json")
+
+# 读取配置
+interval = config.get("monitoring.interval")
+cpu_threshold = config.get("thresholds.cpu_percent.warning")
+
+# 修改并保存
+config.set("monitoring.interval", 5.0)
+config.save()
 ```
 
 ## 详细使用

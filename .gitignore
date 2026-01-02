@@ -38,6 +38,14 @@ ENV/
 *.log
 monitor*.log
 continuous_monitor.log
+monitoring_data.log
+comprehensive_monitor.log
+
+# Generated reports
+*.html
+*.csv
+my_config.json
+config.json
 
 # Jupyter Notebook
 .ipynb_checkpoints
